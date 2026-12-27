@@ -22,6 +22,7 @@ import com.campaignhq.app.data.CampaignRepository
 import com.campaignhq.app.export.ExportManager
 import com.campaignhq.app.sync.DriveSyncHelper
 import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.common.api.ApiException
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -42,11 +43,21 @@ fun SyncScreen(repository: CampaignRepository) {
     val campaigners by repository.campaigners.collectAsState(initial = emptyList())
     val exportRows by repository.exportRows.collectAsState(initial = emptyList())
 
-    val signInLauncher = rememberLauncherForActivityResult(
+        val signInLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
-        account = task.result
+        try {
+            account = task.getResult(ApiException::class.java)
+            errorMessage = null
+        } catch (e: ApiException) {
+            errorMessage = if (e.statusCode == 10) {
+                "Google sign-in isn't set up yet for this app — see the README's " +
+                    "\"Setting up Google Drive sync\" section (OAuth client ID + SHA-1)."
+            } else {
+                "Sign-in failed (code ${e.statusCode}). Check your connection and try again."
+            }
+        }
     }
 
     fun runExportOnly() {
