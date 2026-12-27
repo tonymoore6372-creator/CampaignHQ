@@ -1,6 +1,0 @@
-<resources>
-    <style name="Theme.CampaignHQ" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:statusBarColor">@color/campaign_red</item>
-        <item name="android:windowBackground">@color/campaign_bg</item>
-    </style>
-</resources>
