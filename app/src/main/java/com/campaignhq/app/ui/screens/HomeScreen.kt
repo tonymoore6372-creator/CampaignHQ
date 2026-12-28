@@ -30,7 +30,7 @@ fun HomeScreen(repository: CampaignRepository, onNavigate: (String) -> Unit) {
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         CampaignHeader(
-            title = "CampaignHQ",
+            title = "Time for Change",
             subtitle = "Offline field data, synced on your terms"
         )
 

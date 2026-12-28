@@ -122,7 +122,7 @@ class ExportManager(private val context: Context) {
             }
         }
 
-        canvas.drawText("CampaignHQ — Field Data Report", margin, y, titlePaint); y += 22f
+        canvas.drawText("Time for Change — Field Data Report", margin, y, titlePaint); y += 22f
         canvas.drawText("Generated ${displayFormat.format(Date())}", margin, y, mutedPaint); y += 20f
 
         canvas.drawText("Campaigners (${campaigners.size})", margin, y, headerPaint); y += 18f
