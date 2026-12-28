@@ -5,7 +5,7 @@ Offline-first Android app for field campaigners. Kotlin + Jetpack Compose + Room
 ## What it does
 
 1. **Campaigner registration** — name, phone, district, LLG, ward.
-2. **Voter registration** — name, personal need, ward need, linked to the campaigner who
+2. **Supporter registration** — name, personal need, ward need, linked to the campaigner who
    collected it.
 3. **Speech** — plays a campaign speech audio file bundled in the app (fully offline).
 4. **Sync** — exports all data to **CSV, TXT, and PDF** (never the raw database) and uploads
@@ -24,7 +24,7 @@ app/src/main/java/com/campaignhq/app/
  └─ ui/
      ├─ theme/       Colors, type, Material3 theme (PNG-flag palette)
      ├─ components/  Shared header/stat UI pieces
-     └─ screens/      Home, Campaigner, Voter, Speech, Sync
+     └─ screens/      Home, Campaigner, Supporter, Speech, Sync
 ```
 
 ## Building the APK
@@ -80,11 +80,11 @@ TXT and PDF files.
 | Table | Fields |
 |---|---|
 | `campaigners` | campaignerId (PK), firstName, lastName, phone, district, llg, ward |
-| `voters` | infoId (PK), campaignerId (FK), firstName, lastName, personalNeed, wardNeed |
+| `supporters` | infoId (PK), campaignerId (FK), firstName, lastName, personalNeed, wardNeed |
 
 ## Not yet implemented / ideas for next steps
 
-- Edit/delete for campaigner and voter records (currently add-only, by design for a first
+- Edit/delete for campaigner and supporter records (currently add-only, by design for a first
   build — tell me if you want editing).
 - PIN lock / app password, matching the pattern used in your other apps.
 - A "last synced" timestamp so campaigners can see sync history.

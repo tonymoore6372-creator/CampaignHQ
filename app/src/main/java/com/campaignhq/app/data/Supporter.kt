@@ -6,11 +6,11 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /**
- * Feature 2: Voter registration.
- * Each voter record is linked to the campaigner who collected it.
+ * Feature 2: Supporter registration.
+ * Each supporter record is linked to the campaigner who collected it.
  */
 @Entity(
-    tableName = "voters",
+    tableName = "supporters",
     foreignKeys = [
         ForeignKey(
             entity = Campaigner::class,
@@ -21,7 +21,7 @@ import androidx.room.PrimaryKey
     ],
     indices = [Index("campaignerId")]
 )
-data class Voter(
+data class Supporter(
     @PrimaryKey(autoGenerate = true)
     val infoId: Long = 0,
     val campaignerId: Long,

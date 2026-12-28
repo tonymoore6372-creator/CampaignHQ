@@ -1,13 +1,13 @@
 package com.campaignhq.app.data
 
 /**
- * Flattened voter + campaigner row, used only for generating
+ * Flattened supporter + campaigner row, used only for generating
  * human-readable export files (CSV / TXT / PDF) — never for sync of raw DB data.
  */
-data class VoterExportRow(
+data class SupporterExportRow(
     val infoId: Long,
-    val voterFirstName: String,
-    val voterLastName: String,
+    val supporterFirstName: String,
+    val supporterLastName: String,
     val personalNeed: String,
     val wardNeed: String,
     val campaignerName: String,

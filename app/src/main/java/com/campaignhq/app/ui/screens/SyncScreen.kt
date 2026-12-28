@@ -133,7 +133,7 @@ fun SyncScreen(repository: CampaignRepository) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text("Data Ready to Sync", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text("${campaigners.size} campaigners  •  ${exportRows.size} voter records", style = MaterialTheme.typography.bodyMedium)
+                        Text("${campaigners.size} campaigners  •  ${exportRows.size} supporter records", style = MaterialTheme.typography.bodyMedium)
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             "Exports to CSV, TXT and PDF — never the raw database.",

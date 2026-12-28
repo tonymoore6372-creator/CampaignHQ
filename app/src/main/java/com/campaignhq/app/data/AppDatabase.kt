@@ -6,14 +6,14 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 
 @Database(
-    entities = [Campaigner::class, Voter::class],
+    entities = [Campaigner::class, Supporter::class],
     version = 1,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun campaignerDao(): CampaignerDao
-    abstract fun voterDao(): VoterDao
+    abstract fun supporterDao(): SupporterDao
 
     companion object {
         @Volatile

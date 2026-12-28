@@ -72,7 +72,7 @@ fun SpeechScreen() {
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        CampaignHeader(title = "Campaign Speech", subtitle = "Play the recorded message for voters")
+        CampaignHeader(title = "Campaign Speech", subtitle = "Play the recorded message for supporters")
 
         Column(
             modifier = Modifier

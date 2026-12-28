@@ -26,7 +26,7 @@ import com.campaignhq.app.ui.components.StatPill
 @Composable
 fun HomeScreen(repository: CampaignRepository, onNavigate: (String) -> Unit) {
     val campaignerCount by repository.campaignerCount.collectAsState(initial = 0)
-    val voterCount by repository.voterCount.collectAsState(initial = 0)
+    val supporterCount by repository.supporterCount.collectAsState(initial = 0)
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         CampaignHeader(
@@ -42,7 +42,7 @@ fun HomeScreen(repository: CampaignRepository, onNavigate: (String) -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             StatPill(label = "Campaigners", value = campaignerCount.toString(), modifier = Modifier.weight(1f))
-            StatPill(label = "Voter Records", value = voterCount.toString(), modifier = Modifier.weight(1f))
+            StatPill(label = "Supporter Records", value = supporterCount.toString(), modifier = Modifier.weight(1f))
         }
 
         Column(
@@ -62,14 +62,14 @@ fun HomeScreen(repository: CampaignRepository, onNavigate: (String) -> Unit) {
             )
             HomeActionCard(
                 icon = Icons.Filled.Group,
-                title = "Register a Voter / Need",
-                description = "Record a voter's name and their personal or ward need",
-                onClick = { onNavigate("voter") }
+                title = "Register a Supporter / Need",
+                description = "Record a supporter's name and their personal or ward need",
+                onClick = { onNavigate("supporter") }
             )
             HomeActionCard(
                 icon = Icons.Filled.Mic,
                 title = "Play Campaign Speech",
-                description = "Play the campaigner's recorded speech for voters",
+                description = "Play the campaigner's recorded speech for supporters",
                 onClick = { onNavigate("speech") }
             )
             HomeActionCard(

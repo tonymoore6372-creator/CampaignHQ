@@ -23,19 +23,19 @@ import com.campaignhq.app.ui.screens.CampaignerRegistrationScreen
 import com.campaignhq.app.ui.screens.HomeScreen
 import com.campaignhq.app.ui.screens.SpeechScreen
 import com.campaignhq.app.ui.screens.SyncScreen
-import com.campaignhq.app.ui.screens.VoterRegistrationScreen
+import com.campaignhq.app.ui.screens.SupporterRegistrationScreen
 import com.campaignhq.app.ui.theme.CampaignHQTheme
 
 sealed class Destination(val route: String, val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
     object Home : Destination("home", "Home", Icons.Filled.Home)
     object Campaigner : Destination("campaigner", "Campaigner", Icons.Filled.PersonAdd)
-    object Voter : Destination("voter", "Voters", Icons.Filled.Group)
+    object Supporter : Destination("supporter", "Supporters", Icons.Filled.Group)
     object Speech : Destination("speech", "Speech", Icons.Filled.Mic)
     object Sync : Destination("sync", "Sync", Icons.Filled.Sync)
 }
 
 private val bottomItems = listOf(
-    Destination.Home, Destination.Campaigner, Destination.Voter, Destination.Speech, Destination.Sync
+    Destination.Home, Destination.Campaigner, Destination.Supporter, Destination.Speech, Destination.Sync
 )
 
 class MainActivity : ComponentActivity() {
@@ -83,8 +83,8 @@ class MainActivity : ComponentActivity() {
                             composable(Destination.Campaigner.route) {
                                 CampaignerRegistrationScreen(repository = repository)
                             }
-                            composable(Destination.Voter.route) {
-                                VoterRegistrationScreen(repository = repository)
+                            composable(Destination.Supporter.route) {
+                                SupporterRegistrationScreen(repository = repository)
                             }
                             composable(Destination.Speech.route) {
                                 SpeechScreen()

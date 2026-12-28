@@ -12,6 +12,6 @@ class CampaignHQApp : Application() {
     override fun onCreate() {
         super.onCreate()
         val db = AppDatabase.getInstance(this)
-        repository = CampaignRepository(db.campaignerDao(), db.voterDao())
+        repository = CampaignRepository(db.campaignerDao(), db.supporterDao())
     }
 }

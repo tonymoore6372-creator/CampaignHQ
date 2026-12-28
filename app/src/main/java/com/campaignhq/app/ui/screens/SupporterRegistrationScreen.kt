@@ -12,18 +12,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.campaignhq.app.data.CampaignRepository
-import com.campaignhq.app.data.Voter
+import com.campaignhq.app.data.Supporter
 import com.campaignhq.app.ui.components.CampaignHeader
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun VoterRegistrationScreen(repository: CampaignRepository) {
+fun SupporterRegistrationScreen(repository: CampaignRepository) {
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
     val campaigners by repository.campaigners.collectAsState(initial = emptyList())
-    val voters by repository.voters.collectAsState(initial = emptyList())
+    val supporters by repository.supporters.collectAsState(initial = emptyList())
 
     var selectedCampaignerId by remember { mutableStateOf<Long?>(null) }
     var dropdownExpanded by remember { mutableStateOf(false) }
@@ -41,7 +41,7 @@ fun VoterRegistrationScreen(repository: CampaignRepository) {
 
     Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            CampaignHeader(title = "Voter Registration", subtitle = "Capture a voter and their need")
+            CampaignHeader(title = "Supporter Registration", subtitle = "Capture a supporter and their need")
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -52,7 +52,7 @@ fun VoterRegistrationScreen(repository: CampaignRepository) {
                     item {
                         Card(shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                             Text(
-                                "Register a campaigner first — on the Campaigner tab — before capturing voter needs.",
+                                "Register a campaigner first — on the Campaigner tab — before capturing supporter needs.",
                                 modifier = Modifier.padding(16.dp)
                             )
                         }
@@ -85,10 +85,10 @@ fun VoterRegistrationScreen(repository: CampaignRepository) {
                         }
                     }
                     item {
-                        OutlinedTextField(firstName, { firstName = it }, label = { Text("Voter First Name") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(firstName, { firstName = it }, label = { Text("Supporter First Name") }, modifier = Modifier.fillMaxWidth())
                     }
                     item {
-                        OutlinedTextField(lastName, { lastName = it }, label = { Text("Voter Last Name") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(lastName, { lastName = it }, label = { Text("Supporter Last Name") }, modifier = Modifier.fillMaxWidth())
                     }
                     item {
                         OutlinedTextField(
@@ -107,8 +107,8 @@ fun VoterRegistrationScreen(repository: CampaignRepository) {
                             onClick = {
                                 val campaignerId = selectedCampaignerId ?: return@Button
                                 scope.launch {
-                                    repository.addVoter(
-                                        Voter(
+                                    repository.addSupporter(
+                                        Supporter(
                                             campaignerId = campaignerId,
                                             firstName = firstName.trim(),
                                             lastName = lastName.trim(),
@@ -117,7 +117,7 @@ fun VoterRegistrationScreen(repository: CampaignRepository) {
                                         )
                                     )
                                     firstName = ""; lastName = ""; personalNeed = ""; wardNeed = ""
-                                    snackbarHostState.showSnackbar("Voter record saved")
+                                    snackbarHostState.showSnackbar("Supporter record saved")
                                 }
                             },
                             enabled = isValid,
@@ -126,17 +126,17 @@ fun VoterRegistrationScreen(repository: CampaignRepository) {
                         ) {
                             Icon(Icons.Filled.CheckCircle, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Save Voter Record")
+                            Text("Save Supporter Record")
                         }
                     }
                 }
 
                 item {
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Recent Records (${voters.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Recent Records (${supporters.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 }
 
-                items(voters) { v ->
+                items(supporters) { v ->
                     Card(shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(14.dp)) {
                             Text("${v.firstName} ${v.lastName}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)

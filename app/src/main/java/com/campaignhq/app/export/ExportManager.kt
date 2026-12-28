@@ -5,7 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
 import com.campaignhq.app.data.Campaigner
-import com.campaignhq.app.data.VoterExportRow
+import com.campaignhq.app.data.SupporterExportRow
 import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
@@ -50,16 +50,16 @@ class ExportManager(private val context: Context) {
         return file
     }
 
-    /** Voter/need records as CSV, joined with the campaigner who collected them. */
-    fun exportVotersCsv(rows: List<VoterExportRow>): File {
-        val file = File(exportDir(), "voters_${timestampFormat.format(Date())}.csv")
+    /** Supporter/need records as CSV, joined with the campaigner who collected them. */
+    fun exportSupportersCsv(rows: List<SupporterExportRow>): File {
+        val file = File(exportDir(), "supporters_${timestampFormat.format(Date())}.csv")
         file.bufferedWriter().use { w ->
             w.write("InfoId,First Name,Last Name,Personal Need,Ward Need,Campaigner,District,LLG,Ward,Collected On\n")
             rows.forEach { r ->
                 w.write(
                     listOf(
                         r.infoId.toString(),
-                        r.voterFirstName, r.voterLastName,
+                        r.supporterFirstName, r.supporterLastName,
                         r.personalNeed, r.wardNeed,
                         r.campaignerName, r.district, r.llg, r.ward,
                         displayFormat.format(Date(r.createdAt))
@@ -71,14 +71,14 @@ class ExportManager(private val context: Context) {
     }
 
     /** A plain-text summary, readable on any phone or computer with no app at all. */
-    fun exportSummaryTxt(campaigners: List<Campaigner>, rows: List<VoterExportRow>): File {
+    fun exportSummaryTxt(campaigners: List<Campaigner>, rows: List<SupporterExportRow>): File {
         val file = File(exportDir(), "summary_${timestampFormat.format(Date())}.txt")
         file.bufferedWriter().use { w ->
             w.write("CAMPAIGNHQ DATA SUMMARY\n")
             w.write("Generated: ${displayFormat.format(Date())}\n")
             w.write("=".repeat(50) + "\n\n")
             w.write("Campaigners registered: ${campaigners.size}\n")
-            w.write("Voter/need records collected: ${rows.size}\n\n")
+            w.write("Supporter/need records collected: ${rows.size}\n\n")
 
             w.write("CAMPAIGNERS\n")
             w.write("-".repeat(50) + "\n")
@@ -86,17 +86,17 @@ class ExportManager(private val context: Context) {
                 w.write("${c.firstName} ${c.lastName} | ${c.phone} | ${c.district} / ${c.llg} / ${c.ward}\n")
             }
 
-            w.write("\nVOTER NEEDS\n")
+            w.write("\nSUPPORTER NEEDS\n")
             w.write("-".repeat(50) + "\n")
             rows.forEach { r ->
-                w.write("${r.voterFirstName} ${r.voterLastName} (${r.ward}) — personal: ${r.personalNeed}; ward: ${r.wardNeed} — collected by ${r.campaignerName}\n")
+                w.write("${r.supporterFirstName} ${r.supporterLastName} (${r.ward}) — personal: ${r.personalNeed}; ward: ${r.wardNeed} — collected by ${r.campaignerName}\n")
             }
         }
         return file
     }
 
     /** A simple formatted PDF report, built with Android's built-in PdfDocument (no external library). */
-    fun exportReportPdf(campaigners: List<Campaigner>, rows: List<VoterExportRow>): File {
+    fun exportReportPdf(campaigners: List<Campaigner>, rows: List<SupporterExportRow>): File {
         val pageWidth = 595 // A4 at 72dpi
         val pageHeight = 842
         val margin = 36f
@@ -137,10 +137,10 @@ class ExportManager(private val context: Context) {
         y += 10f
 
         newPageIfNeeded(2)
-        canvas.drawText("Voter Needs (${rows.size})", margin, y, headerPaint); y += 18f
+        canvas.drawText("Supporter Needs (${rows.size})", margin, y, headerPaint); y += 18f
         rows.forEach { r ->
             newPageIfNeeded(2)
-            canvas.drawText("${r.voterFirstName} ${r.voterLastName}  (${r.ward})", margin, y, bodyPaint)
+            canvas.drawText("${r.supporterFirstName} ${r.supporterLastName}  (${r.ward})", margin, y, bodyPaint)
             y += 13f
             canvas.drawText(
                 "  Personal need: ${r.personalNeed}   Ward need: ${r.wardNeed}   — by ${r.campaignerName}",
@@ -158,9 +158,9 @@ class ExportManager(private val context: Context) {
     }
 
     /** Generates all three readable formats in one go, ready for sync or manual sharing. */
-    fun exportAll(campaigners: List<Campaigner>, rows: List<VoterExportRow>): List<File> = listOf(
+    fun exportAll(campaigners: List<Campaigner>, rows: List<SupporterExportRow>): List<File> = listOf(
         exportCampaignersCsv(campaigners),
-        exportVotersCsv(rows),
+        exportSupportersCsv(rows),
         exportSummaryTxt(campaigners, rows),
         exportReportPdf(campaigners, rows)
     )
