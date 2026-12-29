@@ -1,8 +1,11 @@
 package com.campaignhq.app.ui.screens
 
 import android.accounts.Account
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -11,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Login
+import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -18,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import com.campaignhq.app.data.CampaignRepository
 import com.campaignhq.app.export.ExportManager
 import com.campaignhq.app.sync.DriveSyncHelper
@@ -25,6 +30,29 @@ import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.common.api.ApiException
 import kotlinx.coroutines.launch
 import java.io.File
+
+private fun mimeTypeFor(file: File): String = when (file.extension.lowercase()) {
+    "csv" -> "text/csv"
+    "txt" -> "text/plain"
+    "pdf" -> "application/pdf"
+    else -> "*/*"
+}
+
+private fun openExportedFile(context: android.content.Context, file: File, onError: (String) -> Unit) {
+    try {
+        val uri = FileProvider.getUriForFile(context, "com.campaignhq.app.fileprovider", file)
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, mimeTypeFor(file))
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(Intent.createChooser(intent, "Open ${file.name}"))
+    } catch (e: ActivityNotFoundException) {
+        onError("No app on this phone can open ${file.extension.uppercase()} files yet. Install a CSV/PDF viewer, or find the file at Android/data/com.campaignhq.app/files/exports.")
+    } catch (e: Exception) {
+        onError("Couldn't open ${file.name}: ${e.message ?: "unknown error"}")
+    }
+}
 
 private enum class SyncState { IDLE, EXPORTING, UPLOADING, DONE, ERROR }
 
@@ -43,7 +71,7 @@ fun SyncScreen(repository: CampaignRepository) {
     val campaigners by repository.campaigners.collectAsState(initial = emptyList())
     val exportRows by repository.exportRows.collectAsState(initial = emptyList())
 
-        val signInLauncher = rememberLauncherForActivityResult(
+    val signInLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
@@ -51,6 +79,8 @@ fun SyncScreen(repository: CampaignRepository) {
             account = task.getResult(ApiException::class.java)
             errorMessage = null
         } catch (e: ApiException) {
+            // Status code 10 = DEVELOPER_ERROR: almost always means the OAuth client ID /
+            // SHA-1 fingerprint in Google Cloud Console doesn't match this app yet.
             errorMessage = if (e.statusCode == 10) {
                 "Google sign-in isn't set up yet for this app — see the README's " +
                     "\"Setting up Google Drive sync\" section (OAuth client ID + SHA-1)."
@@ -188,12 +218,18 @@ fun SyncScreen(repository: CampaignRepository) {
                 }
                 items(lastFiles) { file ->
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                openExportedFile(context, file) { msg -> errorMessage = msg }
+                            }
+                            .padding(vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(Icons.Filled.Description, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(file.name, style = MaterialTheme.typography.bodyMedium)
+                        Text(file.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        Icon(Icons.Filled.OpenInNew, contentDescription = "Open", tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
                     }
                 }
                 item {
