@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Login
@@ -57,7 +58,7 @@ private fun openExportedFile(context: android.content.Context, file: File, onErr
 private enum class SyncState { IDLE, EXPORTING, UPLOADING, DONE, ERROR }
 
 @Composable
-fun SyncScreen(repository: CampaignRepository) {
+fun SyncScreen(repository: CampaignRepository, onNavigate: (String) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val driveHelper = remember { DriveSyncHelper(context) }
@@ -67,9 +68,12 @@ fun SyncScreen(repository: CampaignRepository) {
     var state by remember { mutableStateOf(SyncState.IDLE) }
     var lastFiles by remember { mutableStateOf<List<File>>(emptyList()) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var infoMessage by remember { mutableStateOf<String?>(null) }
 
     val campaigners by repository.campaigners.collectAsState(initial = emptyList())
-    val exportRows by repository.exportRows.collectAsState(initial = emptyList())
+    val pendingRows by repository.pendingExportRows.collectAsState(initial = emptyList())
+    val allRows by repository.allExportRows.collectAsState(initial = emptyList())
+    val syncedCount by repository.syncedSupporters.collectAsState(initial = emptyList())
 
     val signInLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -79,8 +83,6 @@ fun SyncScreen(repository: CampaignRepository) {
             account = task.getResult(ApiException::class.java)
             errorMessage = null
         } catch (e: ApiException) {
-            // Status code 10 = DEVELOPER_ERROR: almost always means the OAuth client ID /
-            // SHA-1 fingerprint in Google Cloud Console doesn't match this app yet.
             errorMessage = if (e.statusCode == 10) {
                 "Google sign-in isn't set up yet for this app — see the README's " +
                     "\"Setting up Google Drive sync\" section (OAuth client ID + SHA-1)."
@@ -92,8 +94,10 @@ fun SyncScreen(repository: CampaignRepository) {
 
     fun runExportOnly() {
         state = SyncState.EXPORTING
+        errorMessage = null
+        infoMessage = null
         scope.launch {
-            lastFiles = exportManager.exportAll(campaigners, exportRows)
+            lastFiles = exportManager.exportAll(campaigners, allRows)
             state = SyncState.DONE
         }
     }
@@ -104,14 +108,20 @@ fun SyncScreen(repository: CampaignRepository) {
             errorMessage = "Sign in to Google first"
             return
         }
+        if (pendingRows.isEmpty()) {
+            infoMessage = "Nothing new to sync — every supporter record is already on Drive."
+            return
+        }
         state = SyncState.EXPORTING
         errorMessage = null
+        infoMessage = null
         scope.launch {
             try {
-                val files = exportManager.exportAll(campaigners, exportRows)
+                val files = exportManager.exportAll(campaigners, pendingRows)
                 lastFiles = files
                 state = SyncState.UPLOADING
                 driveHelper.syncFiles(acc, files)
+                repository.markSupportersSynced(pendingRows.map { it.infoId })
                 state = SyncState.DONE
             } catch (e: Exception) {
                 errorMessage = e.message ?: "Sync failed — check your connection and try again"
@@ -161,12 +171,12 @@ fun SyncScreen(repository: CampaignRepository) {
             item {
                 Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(18.dp)) {
-                        Text("Data Ready to Sync", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text("Pending Sync", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text("${campaigners.size} campaigners  •  ${exportRows.size} supporter records", style = MaterialTheme.typography.bodyMedium)
+                        Text("${campaigners.size} campaigners  •  ${pendingRows.size} new supporter records", style = MaterialTheme.typography.bodyMedium)
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            "Exports to CSV, TXT and PDF — never the raw database.",
+                            "Exports to CSV, TXT and PDF — never the raw database. Already-synced records won't be uploaded again.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                         )
@@ -202,6 +212,23 @@ fun SyncScreen(repository: CampaignRepository) {
                     Icon(Icons.Filled.Description, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("Export Files Only (no internet needed)")
+                }
+            }
+
+            item {
+                OutlinedButton(
+                    onClick = { onNavigate("synced-data") },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Filled.CloudDone, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("View Synced Data (${syncedCount.size})")
+                }
+            }
+
+            infoMessage?.let { msg ->
+                item {
+                    Text(msg, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f), style = MaterialTheme.typography.bodyMedium)
                 }
             }
 

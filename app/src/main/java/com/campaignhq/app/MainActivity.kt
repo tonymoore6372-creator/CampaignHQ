@@ -23,6 +23,7 @@ import com.campaignhq.app.ui.screens.CampaignerRegistrationScreen
 import com.campaignhq.app.ui.screens.HomeScreen
 import com.campaignhq.app.ui.screens.SpeechScreen
 import com.campaignhq.app.ui.screens.SyncScreen
+import com.campaignhq.app.ui.screens.SyncedDataScreen
 import com.campaignhq.app.ui.screens.SupporterRegistrationScreen
 import com.campaignhq.app.ui.theme.CampaignHQTheme
 
@@ -90,7 +91,10 @@ class MainActivity : ComponentActivity() {
                                 SpeechScreen()
                             }
                             composable(Destination.Sync.route) {
-                                SyncScreen(repository = repository)
+                                SyncScreen(repository = repository, onNavigate = { route -> navController.navigate(route) })
+                            }
+                            composable("synced-data") {
+                                SyncedDataScreen(repository = repository)
                             }
                         }
                     }

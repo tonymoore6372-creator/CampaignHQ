@@ -23,7 +23,7 @@ fun SupporterRegistrationScreen(repository: CampaignRepository) {
     val snackbarHostState = remember { SnackbarHostState() }
 
     val campaigners by repository.campaigners.collectAsState(initial = emptyList())
-    val supporters by repository.supporters.collectAsState(initial = emptyList())
+    val supporters by repository.pendingSupporters.collectAsState(initial = emptyList())
 
     var selectedCampaignerId by remember { mutableStateOf<Long?>(null) }
     var dropdownExpanded by remember { mutableStateOf(false) }
@@ -133,15 +133,15 @@ fun SupporterRegistrationScreen(repository: CampaignRepository) {
 
                 item {
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Recent Records (${supporters.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Pending Sync (${supporters.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 }
 
-                items(supporters) { v ->
+                items(supporters) { s ->
                     Card(shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(14.dp)) {
-                            Text("${v.firstName} ${v.lastName}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                            if (v.personalNeed.isNotBlank()) Text("Personal: ${v.personalNeed}", style = MaterialTheme.typography.bodyMedium)
-                            if (v.wardNeed.isNotBlank()) Text("Ward: ${v.wardNeed}", style = MaterialTheme.typography.bodyMedium)
+                            Text("${s.firstName} ${s.lastName}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            if (s.personalNeed.isNotBlank()) Text("Personal: ${s.personalNeed}", style = MaterialTheme.typography.bodyMedium)
+                            if (s.wardNeed.isNotBlank()) Text("Ward: ${s.wardNeed}", style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }

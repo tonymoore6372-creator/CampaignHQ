@@ -5,10 +5,6 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-/**
- * Feature 2: Supporter registration.
- * Each supporter record is linked to the campaigner who collected it.
- */
 @Entity(
     tableName = "supporters",
     foreignKeys = [
@@ -29,5 +25,6 @@ data class Supporter(
     val lastName: String,
     val personalNeed: String,
     val wardNeed: String,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val syncedAt: Long? = null
 )
